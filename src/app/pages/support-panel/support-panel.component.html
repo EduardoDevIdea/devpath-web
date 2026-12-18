@@ -1,0 +1,831 @@
+<div class="min-h-screen flex flex-col bg-slate-50">
+  <!-- Header Padrão -->
+  <header class="w-full bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+    <div class="w-full px-4 sm:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a routerLink="/" class="flex items-center gap-2.5 cursor-pointer" title="Voltar para a página inicial">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+            <app-icon name="compass" class="w-5 h-5" />
+          </div>
+          <span class="font-extrabold text-xl tracking-tight text-slate-900">Dev<span class="text-indigo-600">Path</span></span>
+        </a>
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+          <app-icon name="shield" class="w-3.5 h-3.5" />
+          Painel Suporte
+        </span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl">
+          <div id="support-avatar" class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center uppercase">
+            {{ supportInitial() }}
+          </div>
+          <span id="support-header-name" class="text-xs sm:text-sm font-semibold text-slate-800">
+            {{ supportFullName() }}
+          </span>
+        </div>
+        <button
+          type="button"
+          (click)="logoutSupport()"
+          class="text-xs sm:text-sm font-semibold text-slate-600 hover:text-rose-600 px-2.5 py-1.5 rounded-xl hover:bg-rose-50 transition cursor-pointer"
+        >
+          Sair
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu horizontal lado a lado abaixo do header -->
+    <nav class="w-full px-4 sm:px-8 border-t border-slate-100 bg-white flex items-center gap-2 overflow-x-auto" aria-label="Menu do Painel de Suporte">
+      <button type="button" id="tab-btn-suporte" (click)="switchTab('suporte')" [ngClass]="tabButtonClass('suporte')">
+        <app-icon name="users" class="w-4 h-4" />
+        <span>Suporte</span>
+      </button>
+      <button type="button" id="tab-btn-areas" (click)="switchTab('areas')" [ngClass]="tabButtonClass('areas')">
+        <app-icon name="layers" class="w-4 h-4" />
+        <span>Áreas</span>
+      </button>
+      <button type="button" id="tab-btn-tecnologias" (click)="switchTab('tecnologias')" [ngClass]="tabButtonClass('tecnologias')">
+        <app-icon name="cpu" class="w-4 h-4" />
+        <span>Tecnologias</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1">
+    <div id="support-panel-content">
+      @switch (tab()) {
+        <!-- ABA 1: SUPORTE -->
+        @case ('suporte') {
+          <div class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900">Suportes</h2>
+                <p class="text-sm text-slate-500">Gerencie os administradores cadastrados na tabela Suporte.</p>
+              </div>
+              <button
+                type="button"
+                (click)="openSuporteForm()"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+              >
+                <app-icon name="plus" class="w-4 h-4" />
+                <span>+ Novo Suporte</span>
+              </button>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                  <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                    <tr>
+                      <th class="px-5 py-3.5 font-semibold">Nome</th>
+                      <th class="px-5 py-3.5 font-semibold">E-mail</th>
+                      <th class="px-5 py-3.5 font-semibold">Tipo</th>
+                      <th class="px-5 py-3.5 font-semibold text-right">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    @if (loadingSuportes()) {
+                      <tr>
+                        <td colspan="4" class="px-5 py-6 text-center text-slate-400 text-xs">Carregando suportes...</td>
+                      </tr>
+                    } @else {
+                      @for (s of suportes(); track s.id) {
+                        <tr class="hover:bg-slate-50/70">
+                          <td class="px-5 py-3.5 font-semibold text-slate-800">{{ s.nome }} {{ s.sobrenome }}</td>
+                          <td class="px-5 py-3.5 text-slate-600">{{ s.email }}</td>
+                          <td class="px-5 py-3.5">
+                            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">{{ s.tipo }}</span>
+                          </td>
+                          <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-2">
+                            <button
+                              type="button"
+                              (click)="openSuporteForm(s)"
+                              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 transition cursor-pointer"
+                            >
+                              Editar
+                            </button>
+                            <button
+                              type="button"
+                              (click)="deleteSuporte(s)"
+                              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 transition cursor-pointer"
+                            >
+                              Excluir
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                      @if (suportes().length === 0) {
+                        <tr>
+                          <td colspan="4" class="px-5 py-6 text-center text-slate-400 text-xs">Nenhum suporte cadastrado.</td>
+                        </tr>
+                      }
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- ABA 2: ÁREAS -->
+        @case ('areas') {
+          <div class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900">Áreas</h2>
+                <p class="text-sm text-slate-500">Gerencie as áreas de estudo, seus níveis e tecnologias vinculadas.</p>
+              </div>
+              <button
+                type="button"
+                (click)="openAreaForm()"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+              >
+                <app-icon name="plus" class="w-4 h-4" />
+                <span>+ Nova Área</span>
+              </button>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                  <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                    <tr>
+                      <th class="px-5 py-3.5 font-semibold">Nome</th>
+                      <th class="px-5 py-3.5 font-semibold">Descrição</th>
+                      <th class="px-5 py-3.5 font-semibold text-right">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    @if (loadingAreas()) {
+                      <tr>
+                        <td colspan="3" class="px-5 py-6 text-center text-slate-400 text-xs">Carregando áreas...</td>
+                      </tr>
+                    } @else {
+                      @for (a of areas(); track a.id) {
+                        <tr class="hover:bg-slate-50/70">
+                          <td class="px-5 py-3.5 font-bold text-slate-800 whitespace-nowrap">{{ a.nome }}</td>
+                          <td class="px-5 py-3.5 text-slate-600 max-w-md truncate">{{ a.descricao }}</td>
+                          <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
+                            <button
+                              type="button"
+                              (click)="openAreaForm(a)"
+                              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 transition cursor-pointer"
+                            >
+                              Editar
+                            </button>
+                            <button
+                              type="button"
+                              (click)="openLevelsModal(a)"
+                              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 transition cursor-pointer"
+                            >
+                              Níveis ({{ countLevels(a.id) }})
+                            </button>
+                            <button
+                              type="button"
+                              (click)="openTechsModal(a)"
+                              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition cursor-pointer"
+                            >
+                              Tecnologias ({{ countTechs(a.id) }})
+                            </button>
+                            <button
+                              type="button"
+                              (click)="deleteArea(a)"
+                              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 transition cursor-pointer"
+                            >
+                              Excluir
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                      @if (areas().length === 0) {
+                        <tr>
+                          <td colspan="3" class="px-5 py-6 text-center text-slate-400 text-xs">Nenhuma área cadastrada.</td>
+                        </tr>
+                      }
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- ABA 3: TECNOLOGIAS -->
+        @case ('tecnologias') {
+          <div class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900">Tecnologias</h2>
+                <p class="text-sm text-slate-500">Gerencie o catálogo global de tecnologias da plataforma.</p>
+              </div>
+              <button
+                type="button"
+                (click)="openTecnologiaForm()"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+              >
+                <app-icon name="plus" class="w-4 h-4" />
+                <span>+ Nova Tecnologia</span>
+              </button>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                  <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                    <tr>
+                      <th class="px-5 py-3.5 font-semibold">Nome</th>
+                      <th class="px-5 py-3.5 font-semibold">Descrição</th>
+                      <th class="px-5 py-3.5 font-semibold text-right">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    @if (loadingTecnologias()) {
+                      <tr>
+                        <td colspan="3" class="px-5 py-6 text-center text-slate-400 text-xs">Carregando tecnologias...</td>
+                      </tr>
+                    } @else {
+                      @for (t of tecnologias(); track t.id) {
+                        <tr class="hover:bg-slate-50/70">
+                          <td class="px-5 py-3.5 font-bold text-slate-800 whitespace-nowrap">{{ t.nome }}</td>
+                          <td class="px-5 py-3.5 text-slate-600 max-w-md truncate">{{ t.descricao }}</td>
+                          <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-2">
+                            <button
+                              type="button"
+                              (click)="openTecnologiaForm(t)"
+                              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 transition cursor-pointer"
+                            >
+                              Editar
+                            </button>
+                            <button
+                              type="button"
+                              (click)="deleteTecnologia(t)"
+                              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 transition cursor-pointer"
+                            >
+                              Excluir
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                      @if (tecnologias().length === 0) {
+                        <tr>
+                          <td colspan="3" class="px-5 py-6 text-center text-slate-400 text-xs">Nenhuma tecnologia cadastrada.</td>
+                        </tr>
+                      }
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </main>
+
+  <!-- MODAL: NÍVEIS — NOMEAREA (CRUD NivelArea) -->
+  @if (levelsModal(); as lm) {
+    <div
+      id="area-levels-modal"
+      (click)="closeLevelsModal()"
+      class="fixed inset-0 z-[45] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+    >
+      <div
+        (click)="$event.stopPropagation()"
+        class="bg-white w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl shadow-2xl border border-slate-200 overflow-hidden"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="px-6 py-4 flex items-center justify-between border-b border-slate-100 shrink-0">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Tabela NivelArea</span>
+            <h3 id="area-levels-modal-title" class="font-extrabold text-xl text-slate-900">Níveis — {{ lm.area.nome }}</h3>
+          </div>
+          <button
+            type="button"
+            (click)="closeLevelsModal()"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+            aria-label="Fechar janela"
+          >
+            <app-icon name="x" class="w-5 h-5" />
+          </button>
+        </div>
+        <div id="area-levels-modal-body" class="p-6 overflow-y-auto flex-1 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-sm text-slate-600">
+              Total de níveis cadastrados: <strong>{{ lm.niveis.length }}</strong> (ordenados por número)
+            </p>
+            <button
+              type="button"
+              (click)="openNivelForm(lm.area)"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold cursor-pointer"
+            >
+              <app-icon name="plus" class="w-4 h-4" />
+              <span>Adicionar nível</span>
+            </button>
+          </div>
+
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                  <tr>
+                    <th class="px-4 py-3 font-semibold w-20">Número</th>
+                    <th class="px-4 py-3 font-semibold">Nome do Nível</th>
+                    <th class="px-4 py-3 font-semibold">Dica</th>
+                    <th class="px-4 py-3 font-semibold text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  @if (lm.niveis.length === 0) {
+                    <tr>
+                      <td colspan="4" class="px-4 py-6 text-center text-slate-400 text-xs">Nenhum nível cadastrado para esta área.</td>
+                    </tr>
+                  } @else {
+                    @for (lv of lm.niveis; track lv.id) {
+                      <tr class="hover:bg-slate-50/70">
+                        <td class="px-4 py-3">
+                          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700">{{ lv.numero }}</span>
+                        </td>
+                        <td class="px-4 py-3 font-semibold text-slate-800">{{ lv.nome }}</td>
+                        <td class="px-4 py-3 text-xs text-slate-500 max-w-xs">
+                          @if (lv.dica) {
+                            {{ lv.dica }}
+                          } @else {
+                            <span class="text-slate-300">—</span>
+                          }
+                        </td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+                          <button
+                            type="button"
+                            (click)="openNivelForm(lm.area, lv)"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 cursor-pointer"
+                          >
+                            Editar
+                          </button>
+                          <button
+                            type="button"
+                            (click)="deleteNivel(lm.area, lv)"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer"
+                          >
+                            Remover
+                          </button>
+                        </td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: TECNOLOGIAS — NOMEAREA (VÍNCULOS TecnologiaArea) -->
+  @if (techsModal(); as tm) {
+    <div
+      id="area-techs-modal"
+      (click)="closeTechsModal()"
+      class="fixed inset-0 z-[45] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+    >
+      <div
+        (click)="$event.stopPropagation()"
+        class="bg-white w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl shadow-2xl border border-slate-200 overflow-hidden"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="px-6 py-4 flex items-center justify-between border-b border-slate-100 shrink-0">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Vínculos TecnologiaArea</span>
+            <h3 id="area-techs-modal-title" class="font-extrabold text-xl text-slate-900">Tecnologias — {{ tm.area.nome }}</h3>
+          </div>
+          <button
+            type="button"
+            (click)="closeTechsModal()"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+            aria-label="Fechar janela"
+          >
+            <app-icon name="x" class="w-5 h-5" />
+          </button>
+        </div>
+        <div id="area-techs-modal-body" class="p-6 overflow-y-auto flex-1 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-sm text-slate-600">Total de vínculos: <strong>{{ tm.links.length }}</strong></p>
+            <button
+              type="button"
+              (click)="openLinkForm(tm.area)"
+              [disabled]="tm.niveis.length === 0"
+              [attr.title]="tm.niveis.length === 0 ? 'Cadastre ao menos um nível primeiro' : null"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold cursor-pointer"
+            >
+              <app-icon name="plus" class="w-4 h-4" />
+              <span>Incluir tecnologia</span>
+            </button>
+          </div>
+
+          @if (tm.niveis.length === 0) {
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+              Esta área ainda não possui níveis cadastrados. Clique em <strong>Níveis</strong> na lista de Áreas para criar um nível antes de vincular tecnologias.
+            </div>
+          }
+
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                  <tr>
+                    <th class="px-4 py-3 font-semibold">Tecnologia</th>
+                    <th class="px-4 py-3 font-semibold">Nível</th>
+                    <th class="px-4 py-3 font-semibold text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  @if (tm.links.length === 0) {
+                    <tr>
+                      <td colspan="3" class="px-4 py-6 text-center text-slate-400 text-xs">Nenhuma tecnologia vinculada a esta área.</td>
+                    </tr>
+                  } @else {
+                    @for (item of tm.links; track item.id) {
+                      <tr class="hover:bg-slate-50/70">
+                        <td class="px-4 py-3 font-semibold text-slate-800">{{ item.tecnologiaNome }}</td>
+                        <td class="px-4 py-3">
+                          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">
+                            {{ item.nivelNumero }}. {{ item.nivelNome }}
+                          </span>
+                        </td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+                          <button
+                            type="button"
+                            (click)="openLinkForm(tm.area, item)"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 cursor-pointer"
+                          >
+                            Editar
+                          </button>
+                          <button
+                            type="button"
+                            (click)="deleteLink(tm.area, item)"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer"
+                          >
+                            Remover
+                          </button>
+                        </td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL GENÉRICO DE FORMULÁRIO (CRUD SUPORTE / ÁREA / NÍVEL / VÍNCULO / TECNOLOGIA) -->
+  @if (crudModal(); as modal) {
+    <div
+      id="crud-modal"
+      (click)="closeCrud()"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+    >
+      <div
+        (click)="$event.stopPropagation()"
+        class="bg-white w-full max-w-lg max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="px-6 py-4 flex items-center justify-between border-b border-slate-100 shrink-0">
+          <h3 id="crud-modal-title" class="font-extrabold text-lg text-slate-900">{{ modal.title }}</h3>
+          <button
+            type="button"
+            (click)="closeCrud()"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+            aria-label="Fechar janela"
+          >
+            <app-icon name="x" class="w-5 h-5" />
+          </button>
+        </div>
+        <div id="crud-modal-body" class="p-6 overflow-y-auto">
+          @switch (modal.kind) {
+            @case ('suporte') {
+              <form (ngSubmit)="saveSuporte()" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="space-y-1">
+                    <label for="f-sup-nome" class="block text-xs font-semibold text-slate-700">Nome *</label>
+                    <input
+                      id="f-sup-nome"
+                      name="supNome"
+                      type="text"
+                      [(ngModel)]="form.suporte.nome"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div class="space-y-1">
+                    <label for="f-sup-sobrenome" class="block text-xs font-semibold text-slate-700">Sobrenome *</label>
+                    <input
+                      id="f-sup-sobrenome"
+                      name="supSobrenome"
+                      type="text"
+                      [(ngModel)]="form.suporte.sobrenome"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <label for="f-sup-email" class="block text-xs font-semibold text-slate-700">E-mail (Login) *</label>
+                  <input
+                    id="f-sup-email"
+                    name="supEmail"
+                    type="email"
+                    [(ngModel)]="form.suporte.email"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+                <div class="space-y-1">
+                  <label for="f-sup-senha" class="block text-xs font-semibold text-slate-700">
+                    @if (modal.id === null) {
+                      Senha *
+                    } @else {
+                      Nova senha <span class="font-normal text-slate-400">(opcional)</span>
+                    }
+                  </label>
+                  <input
+                    id="f-sup-senha"
+                    name="supSenha"
+                    type="password"
+                    [(ngModel)]="form.suporte.senha"
+                    [placeholder]="modal.id === null ? '' : 'Deixe em branco para manter a senha atual'"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    (click)="closeCrud()"
+                    class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    [disabled]="saving()"
+                    class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white cursor-pointer"
+                  >
+                    {{ saving() ? 'Salvando...' : 'Salvar' }}
+                  </button>
+                </div>
+              </form>
+            }
+
+            @case ('area') {
+              <form (ngSubmit)="saveArea()" class="space-y-4">
+                <div class="space-y-1">
+                  <label for="f-area-nome" class="block text-xs font-semibold text-slate-700">Nome *</label>
+                  <input
+                    id="f-area-nome"
+                    name="areaNome"
+                    type="text"
+                    [(ngModel)]="form.area.nome"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+                <div class="space-y-1">
+                  <label for="f-area-desc" class="block text-xs font-semibold text-slate-700">Descrição *</label>
+                  <textarea
+                    id="f-area-desc"
+                    name="areaDescricao"
+                    rows="3"
+                    [(ngModel)]="form.area.descricao"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  ></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    (click)="closeCrud()"
+                    class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    [disabled]="saving()"
+                    class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white cursor-pointer"
+                  >
+                    {{ saving() ? 'Salvando...' : 'Salvar' }}
+                  </button>
+                </div>
+              </form>
+            }
+
+            @case ('nivel') {
+              <form (ngSubmit)="saveNivel()" class="space-y-4">
+                <div class="space-y-1">
+                  <label class="block text-xs font-semibold text-slate-700">Área *</label>
+                  <input
+                    type="text"
+                    disabled
+                    [value]="modal.areaNome ?? ''"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-600"
+                  />
+                </div>
+                <div class="space-y-1">
+                  <label for="f-na-numero" class="block text-xs font-semibold text-slate-700">Número do nível *</label>
+                  <input
+                    id="f-na-numero"
+                    name="nivelNumero"
+                    type="number"
+                    min="1"
+                    [(ngModel)]="form.nivel.numero"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+                <div class="space-y-1">
+                  <label for="f-na-nome" class="block text-xs font-semibold text-slate-700">Nome do nível *</label>
+                  <input
+                    id="f-na-nome"
+                    name="nivelNome"
+                    type="text"
+                    [(ngModel)]="form.nivel.nome"
+                    placeholder="Ex: Fundamentos e Lógica"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+                <div class="space-y-1">
+                  <label for="f-na-dica" class="block text-xs font-semibold text-slate-700">
+                    Dica <span class="font-normal text-slate-400">(opcional)</span>
+                  </label>
+                  <input
+                    id="f-na-dica"
+                    name="nivelDica"
+                    type="text"
+                    [(ngModel)]="form.nivel.dica"
+                    placeholder="Ex.: (escolha uma das linguagens)"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    (click)="closeCrud()"
+                    class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    [disabled]="saving()"
+                    class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white cursor-pointer"
+                  >
+                    {{ saving() ? 'Salvando...' : 'Salvar' }}
+                  </button>
+                </div>
+              </form>
+            }
+
+            @case ('link') {
+              <form (ngSubmit)="saveLink()" class="space-y-4">
+                <div class="space-y-1">
+                  <label class="block text-xs font-semibold text-slate-700">Área</label>
+                  <input
+                    type="text"
+                    disabled
+                    [value]="modal.areaNome ?? ''"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-600"
+                  />
+                </div>
+                <div class="space-y-1">
+                  <label for="f-ta-tech" class="block text-xs font-semibold text-slate-700">Tecnologia *</label>
+                  <select
+                    id="f-ta-tech"
+                    name="linkTecnologia"
+                    [(ngModel)]="form.link.tecnologiaId"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    @for (tech of tecnologias(); track tech.id) {
+                      <option [ngValue]="tech.id">{{ tech.nome }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="space-y-1">
+                  <label for="f-ta-nivel" class="block text-xs font-semibold text-slate-700">Nível *</label>
+                  <select
+                    id="f-ta-nivel"
+                    name="linkNivel"
+                    [(ngModel)]="form.link.nivelId"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    @for (level of linkLevels(); track level.id) {
+                      <option [ngValue]="level.id">{{ level.numero }}. {{ level.nome }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    (click)="closeCrud()"
+                    class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    [disabled]="saving()"
+                    class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white cursor-pointer"
+                  >
+                    {{ saving() ? 'Salvando...' : 'Salvar' }}
+                  </button>
+                </div>
+              </form>
+            }
+
+            @case ('tecnologia') {
+              <form (ngSubmit)="saveTecnologia()" class="space-y-4">
+                <div class="space-y-1">
+                  <label for="f-tech-nome" class="block text-xs font-semibold text-slate-700">Nome *</label>
+                  <input
+                    id="f-tech-nome"
+                    name="techNome"
+                    type="text"
+                    [(ngModel)]="form.tecnologia.nome"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+                <div class="space-y-1">
+                  <label for="f-tech-desc" class="block text-xs font-semibold text-slate-700">Descrição *</label>
+                  <textarea
+                    id="f-tech-desc"
+                    name="techDescricao"
+                    rows="3"
+                    [(ngModel)]="form.tecnologia.descricao"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  ></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    (click)="closeCrud()"
+                    class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    [disabled]="saving()"
+                    class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white cursor-pointer"
+                  >
+                    {{ saving() ? 'Salvando...' : 'Salvar' }}
+                  </button>
+                </div>
+              </form>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO -->
+  @if (confirmModal(); as cm) {
+    <div
+      id="confirm-modal"
+      (click)="closeConfirm()"
+      class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+    >
+      <div
+        (click)="$event.stopPropagation()"
+        class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 p-6 space-y-4"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+            <app-icon name="alert-triangle" class="w-5 h-5" />
+          </div>
+          <div>
+            <h3 id="confirm-modal-title" class="font-bold text-slate-900 text-base">{{ cm.title }}</h3>
+            <p id="confirm-modal-message" class="text-sm text-slate-600 mt-1">{{ cm.message }}</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            (click)="closeConfirm()"
+            class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            id="confirm-modal-action-btn"
+            (click)="runConfirm()"
+            class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition cursor-pointer"
+          >
+            Excluir
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
