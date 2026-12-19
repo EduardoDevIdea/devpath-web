@@ -38,10 +38,10 @@ import { IconComponent } from '../../shared/icon/icon.component';
 
       <main class="flex-1 flex flex-col justify-center">
         <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-20 sm:pb-24 text-center">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs sm:text-sm font-semibold mb-6">
+          <!--div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs sm:text-sm font-semibold mb-6">
             <app-icon name="sparkles" class="w-4 h-4" />
             <span>Direcionamento claro para sua carreira em tecnologia</span>
-          </div>
+          </div-->
 
           <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-tight mb-6">
             Quer aprender programação, mas

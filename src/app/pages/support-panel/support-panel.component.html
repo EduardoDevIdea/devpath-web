@@ -60,7 +60,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 class="text-xl font-extrabold text-slate-900">Suportes</h2>
-                <p class="text-sm text-slate-500">Gerencie os administradores cadastrados na tabela Suporte.</p>
+                <p class="text-sm text-slate-500">Gerencie os administradores do sistema.</p>
               </div>
               <button
                 type="button"
@@ -68,7 +68,7 @@
                 class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
               >
                 <app-icon name="plus" class="w-4 h-4" />
-                <span>+ Novo Suporte</span>
+                <span>Novo Suporte</span>
               </button>
             </div>
 
@@ -141,7 +141,7 @@
                 class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
               >
                 <app-icon name="plus" class="w-4 h-4" />
-                <span>+ Nova Área</span>
+                <span>Nova Área</span>
               </button>
             </div>
 
@@ -224,7 +224,7 @@
                 class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
               >
                 <app-icon name="plus" class="w-4 h-4" />
-                <span>+ Nova Tecnologia</span>
+                <span>Nova Tecnologia</span>
               </button>
             </div>
 
@@ -297,7 +297,7 @@
       >
         <div class="px-6 py-4 flex items-center justify-between border-b border-slate-100 shrink-0">
           <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Tabela NivelArea</span>
+            
             <h3 id="area-levels-modal-title" class="font-extrabold text-xl text-slate-900">Níveis — {{ lm.area.nome }}</h3>
           </div>
           <button
@@ -312,7 +312,7 @@
         <div id="area-levels-modal-body" class="p-6 overflow-y-auto flex-1 space-y-4">
           <div class="flex items-center justify-between gap-3">
             <p class="text-sm text-slate-600">
-              Total de níveis cadastrados: <strong>{{ lm.niveis.length }}</strong> (ordenados por número)
+              Total de níveis cadastrados: <strong>{{ lm.niveis.length }}</strong>
             </p>
             <button
               type="button"
@@ -330,7 +330,7 @@
                 <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
                   <tr>
                     <th class="px-4 py-3 font-semibold w-20">Número</th>
-                    <th class="px-4 py-3 font-semibold">Nome do Nível</th>
+                    <th class="px-4 py-3 font-semibold">Nome</th>
                     <th class="px-4 py-3 font-semibold">Dica</th>
                     <th class="px-4 py-3 font-semibold text-right">Ações</th>
                   </tr>
@@ -397,7 +397,7 @@
       >
         <div class="px-6 py-4 flex items-center justify-between border-b border-slate-100 shrink-0">
           <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Vínculos TecnologiaArea</span>
+            
             <h3 id="area-techs-modal-title" class="font-extrabold text-xl text-slate-900">Tecnologias — {{ tm.area.nome }}</h3>
           </div>
           <button
@@ -411,7 +411,7 @@
         </div>
         <div id="area-techs-modal-body" class="p-6 overflow-y-auto flex-1 space-y-4">
           <div class="flex items-center justify-between gap-3">
-            <p class="text-sm text-slate-600">Total de vínculos: <strong>{{ tm.links.length }}</strong></p>
+            <p class="text-sm text-slate-600">Tecnologias vinculadas: <strong>{{ tm.links.length }}</strong></p>
             <button
               type="button"
               (click)="openLinkForm(tm.area)"
