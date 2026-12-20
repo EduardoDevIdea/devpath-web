@@ -5,7 +5,9 @@ import { RoadmapService } from '../../core/services/roadmap.service';
 import { ProgressoService } from '../../core/services/progresso.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
+import { GuiaTechService, extractGuiaTechErrorMessage } from '../../core/services/guia-tech.service';
 import { extractApiErrorMessage } from '../../core/api-error';
+import { GuiaTechInfo } from '../../core/models/guia-tech.models';
 import { RoadmapArea, RoadmapNivel, RoadmapTecnologia } from '../../core/models/api.models';
 import { AreaUiMeta, getAreaUi } from '../../shared/area-ui';
 import { IconComponent } from '../../shared/icon/icon.component';
@@ -18,6 +20,13 @@ interface AboutInfo {
   descricao: string;
 }
 
+interface GuiaTechState {
+  tecnologia: string;
+  loading: boolean;
+  data: GuiaTechInfo | null;
+  error: string | null;
+}
+
 interface AreaStats {
   completed: number;
   total: number;
@@ -28,11 +37,15 @@ interface AreaStats {
   selector: 'app-home',
   imports: [NgClass, RouterLink, IconComponent],
   templateUrl: './home.component.html',
+  host: {
+    '(document:keydown.escape)': 'handleEscape()',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeComponent implements OnInit {
   private readonly roadmapService = inject(RoadmapService);
   private readonly progressoService = inject(ProgressoService);
+  private readonly guiaTechService = inject(GuiaTechService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   protected readonly auth = inject(AuthService);
@@ -45,6 +58,8 @@ export class HomeComponent implements OnInit {
   protected readonly highlightedAreaId = signal<number | null>(null);
   protected readonly saving = signal(false);
   protected readonly about = signal<AboutInfo | null>(null);
+  protected readonly guiaTech = signal<GuiaTechState | null>(null);
+  private guiaTechRequestId = 0;
 
   protected readonly selectedCount = computed(() => this.selectedTechIds().size);
 
@@ -219,6 +234,7 @@ export class HomeComponent implements OnInit {
   }
 
   protected openAbout(area: RoadmapArea, level: RoadmapNivel, tech: RoadmapTecnologia): void {
+    this.closeGuiaTech();
     this.about.set({
       context: `${area.nome} • ${level.nome}`,
       title: tech.nome,
@@ -227,7 +243,68 @@ export class HomeComponent implements OnInit {
   }
 
   protected closeAbout(): void {
+    this.closeGuiaTech();
     this.about.set(null);
+  }
+
+  protected openGuiaTech(): void {
+    const about = this.about();
+    if (!about) return;
+    this.loadGuiaTech(about.title);
+  }
+
+  protected retryGuiaTech(): void {
+    const state = this.guiaTech();
+    if (!state) return;
+    this.loadGuiaTech(state.tecnologia);
+  }
+
+  protected closeGuiaTech(): void {
+    this.guiaTechRequestId++;
+    this.guiaTech.set(null);
+  }
+
+  protected handleEscape(): void {
+    if (this.guiaTech()) {
+      this.closeGuiaTech();
+    } else if (this.about()) {
+      this.closeAbout();
+    }
+  }
+
+  protected guiaTechSearchUrl(tecnologia: string): string {
+    return `https://www.google.com/search?q=${encodeURIComponent(`${tecnologia} tutorial documentação`)}`;
+  }
+
+  private loadGuiaTech(tecnologia: string): void {
+    const requestId = ++this.guiaTechRequestId;
+    this.guiaTech.set({
+      tecnologia,
+      loading: true,
+      data: null,
+      error: null,
+    });
+
+    this.guiaTechService.consultar(tecnologia).subscribe({
+      next: (data) => {
+        if (requestId !== this.guiaTechRequestId) return;
+        this.guiaTech.set({
+          tecnologia: data.tecnologia || tecnologia,
+          loading: false,
+          data,
+          error: null,
+        });
+      },
+      error: (error: unknown) => {
+        if (requestId !== this.guiaTechRequestId) return;
+        this.guiaTech.set({
+          tecnologia,
+          loading: false,
+          data: null,
+          error: extractGuiaTechErrorMessage(error, tecnologia),
+        });
+      },
+    });
   }
 
   protected saveHint(): string {
