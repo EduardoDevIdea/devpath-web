@@ -340,7 +340,16 @@
           <p id="about-modal-desc" class="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
             {{ info.descricao }}
           </p>
-          <div class="flex justify-end pt-2">
+          <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
+            <button
+              type="button"
+              id="guia-tech-open-btn"
+              (click)="openGuiaTech()"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-sm transition cursor-pointer"
+            >
+              <app-icon name="book-open" class="w-4 h-4" />
+              <span>+ Informações e links para estudo</span>
+            </button>
             <button
               type="button"
               (click)="closeAbout()"
@@ -349,6 +358,191 @@
               Fechar
             </button>
           </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Janela sobreposta com informações e links de estudo (GuiaTech API) -->
+  @if (guiaTech(); as guia) {
+    <div
+      id="guia-tech-modal"
+      (click)="closeGuiaTech()"
+      class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+    >
+      <div
+        (click)="$event.stopPropagation()"
+        class="bg-white w-full max-w-2xl max-h-[88vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="guia-tech-title"
+      >
+        <div class="px-6 pt-5 pb-4 flex items-start justify-between gap-4 border-b border-slate-100">
+          <div class="min-w-0">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-full mb-2">
+              <app-icon name="sparkles" class="w-3 h-3" />
+              GuiaTech
+            </span>
+            <h3 id="guia-tech-title" class="font-extrabold text-xl text-slate-900 leading-tight break-words">
+              {{ guia.data?.tecnologia || guia.tecnologia }}
+            </h3>
+            @if (guia.data?.categoria) {
+              <p class="text-xs font-semibold text-slate-500 mt-1">{{ guia.data?.categoria }}</p>
+            }
+          </div>
+          <button
+            type="button"
+            (click)="closeGuiaTech()"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer shrink-0"
+            aria-label="Fechar informações e links para estudo"
+          >
+            <app-icon name="x" class="w-5 h-5" />
+          </button>
+        </div>
+
+        <div class="p-6 overflow-y-auto space-y-5">
+          @if (guia.loading) {
+            <div class="flex flex-col items-center justify-center py-10 gap-3 text-slate-500">
+              <div class="w-8 h-8 rounded-full border-2 border-indigo-200 border-t-indigo-600 animate-spin"></div>
+              <p class="text-sm font-medium text-center">
+                Buscando informações e links sobre {{ guia.tecnologia }}...
+              </p>
+            </div>
+          } @else if (guia.error) {
+            <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                  <app-icon name="alert-triangle" class="w-5 h-5" />
+                </div>
+                <div>
+                  <p class="text-sm font-bold text-amber-900">Não foi possível carregar os detalhes</p>
+                  <p id="guia-tech-error" class="text-sm text-amber-800 leading-relaxed mt-1">
+                    {{ guia.error }}
+                  </p>
+                </div>
+              </div>
+              <div class="flex flex-wrap justify-end gap-2 pt-1">
+                <a
+                  [href]="guiaTechSearchUrl(guia.tecnologia)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-amber-300 bg-white hover:bg-amber-100 text-amber-800 font-semibold text-sm transition"
+                >
+                  <app-icon name="search" class="w-4 h-4" />
+                  Pesquisar na web
+                </a>
+                <button
+                  type="button"
+                  (click)="retryGuiaTech()"
+                  class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition cursor-pointer"
+                >
+                  <app-icon name="refresh-cw" class="w-4 h-4" />
+                  Tentar novamente
+                </button>
+              </div>
+            </div>
+          } @else if (guia.data; as data) {
+            <section class="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4 sm:p-5">
+              <h4 class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-700 mb-2">
+                <app-icon name="book-open" class="w-4 h-4" />
+                Resumo para iniciantes
+              </h4>
+              <p class="text-sm sm:text-[15px] text-slate-700 leading-relaxed whitespace-pre-line">
+                {{ data.resumo_iniciante }}
+              </p>
+            </section>
+
+            @if (data.documentacao_oficial?.url) {
+              <section class="space-y-2">
+                <h4 class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <app-icon name="globe" class="w-4 h-4" />
+                  Documentação oficial
+                </h4>
+                <a
+                  [href]="data.documentacao_oficial?.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/40 px-4 py-3 transition group"
+                >
+                  <span class="min-w-0">
+                    <span class="block text-sm font-semibold text-slate-900 truncate">
+                      {{ data.documentacao_oficial?.titulo || data.documentacao_oficial?.url }}
+                    </span>
+                    <span class="block text-xs text-slate-500 truncate">
+                      {{ data.documentacao_oficial?.url }}
+                    </span>
+                  </span>
+                  <span class="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 shrink-0">
+                    Abrir
+                    <app-icon name="external-link" class="w-3.5 h-3.5" />
+                  </span>
+                </a>
+              </section>
+            }
+
+            <section class="space-y-2">
+              <h4 class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+                <app-icon name="graduation-cap" class="w-4 h-4" />
+                Cursos e recursos para estudo
+              </h4>
+              @if (data.cursos_e_recursos?.length) {
+                <ul class="space-y-2.5">
+                  @for (curso of data.cursos_e_recursos; track $index) {
+                    <li>
+                      <a
+                        [href]="curso.url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="block rounded-xl border border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/40 p-4 transition group"
+                      >
+                        <div class="flex items-start justify-between gap-3">
+                          <div class="min-w-0">
+                            <p class="text-sm font-bold text-slate-900 group-hover:text-indigo-700">
+                              {{ curso.titulo }}
+                            </p>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                              @if (curso.plataforma) {
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                                  {{ curso.plataforma }}
+                                </span>
+                              }
+                              @if (curso.tipo) {
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                  {{ curso.tipo }}
+                                </span>
+                              }
+                              <span
+                                class="text-[11px] font-semibold px-2 py-0.5 rounded-full border"
+                                [ngClass]="
+                                  curso.gratuito
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
+                                    : 'bg-amber-50 text-amber-700 border-amber-100'
+                                "
+                              >
+                                {{ curso.gratuito ? 'Gratuito' : 'Pago' }}
+                              </span>
+                            </div>
+                          </div>
+                          <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 group-hover:bg-indigo-100 group-hover:text-indigo-600 flex items-center justify-center shrink-0 transition">
+                            <app-icon name="external-link" class="w-3.5 h-3.5" />
+                          </span>
+                        </div>
+                        @if (curso.descricao) {
+                          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mt-2">
+                            {{ curso.descricao }}
+                          </p>
+                        }
+                      </a>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="text-xs text-slate-400 italic">
+                  Nenhum curso ou recurso retornado pelo GuiaTech.
+                </p>
+              }
+            </section>
+          }
         </div>
       </div>
     </div>
