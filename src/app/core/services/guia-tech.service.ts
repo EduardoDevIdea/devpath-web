@@ -11,7 +11,7 @@ export class GuiaTechService {
 
   consultar(tecnologia: string): Observable<GuiaTechInfo> {
     return this.http
-      .get<GuiaTechInfo>(`${this.baseUrl}/api/tecnologia`, {
+      .get<GuiaTechInfo>(this.baseUrl, {
         params: { nome: tecnologia.trim() },
       })
       .pipe(timeout(25000));
